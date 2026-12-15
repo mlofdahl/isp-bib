@@ -18,8 +18,9 @@ fi
 
 # 4. Copy the generated main file and rename it to index.html for GitHub Pages
 cp svst-publications.html out-html/index.html
+cp svst_counts.png out-html/
 
-# 5. NEW: Also copy the entire bibitems/ folder into the deployment directory
+# 5. Also copy the entire bibitems/ folder into the deployment directory
 #    The -r flag ensures all subfolders and individual files follow along
 if [ -d "bibitems" ]; then
     cp -r bibitems out-html/
@@ -44,6 +45,14 @@ git push -f git@github.com:ISP-SST/publications.git gh-pages
 # 10. Jump back to your project root folder and delete the local deployment folder
 popd > /dev/null
 rm -rf out-html
+
+# 11. Git operations moved from bib2html.pro. Don't want to do this
+# when we are only experimenting and running bib2html.pro directly
+# instead of from this shell script.
+git commit kva60.bib svst.pdf svst.bib svst_counts.png -m "Automatic commit"
+git push
+
+
 
 echo ""
 echo "Your publication database and bibitems have been pushed to GitHub Pages."
