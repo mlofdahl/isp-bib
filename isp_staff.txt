@@ -1,27 +1,73 @@
-# Current ISP staff, used by check_publications.py to find new publications
-# by group members.
+# ISP staff (current and former), used by check_publications.py to find new
+# publications by group members.
 #
-# One person per line, three fields separated by "|":
-#   name as in ADS (Last, First) | ORCID iD (or empty) | other name forms seen in ADS
+# One person per line, four fields separated by "|":
+#   name as in ADS (Last, First) | ORCID iD (or empty) |
+#   other name forms seen in ADS | years
 #
-# When someone leaves the group, delete the line (or comment it out with #).
-# ORCID iDs were looked up from recent ADS records with Stockholm
-# affiliation (2026-12-14); empty means none was found.
+# "years" is the period in which a paper by the person counts as a hit:
+#   2015-       from 2015 on (current staff)
+#   2004-2013   2004 to 2013 (former staff)
+#   (empty)     any year, but only with a Stockholm affiliation in ADS
+# A paper counts if the person is found in its author list by ORCID iD
+# (any affiliation), or by name with an ISP/Stockholm affiliation, and the
+# publication year is within "years".
+#
+# How the years were set (2026-12-15): from the papers already in the
+# database, the first and last year in which the person has an ISP,
+# Stockholm University or Royal Swedish Academy of Sciences affiliation in
+# ADS. Current staff: from the first such year. Former staff: that period.
+# (A margin of 2 years before and after was tried for former staff, but
+# gave 1 real paper out of 37, 2026-12-15.) Edit freely.
+#
+# When someone leaves the group, move the line to "Former staff" and give
+# the period an end year.
 
-Aguiar-Kriginsky Silva, Matheus | 0000-0001-5311-7040 | Kriginsky, M.; Kriginsky, Matheus
-Andriienko, Oleksii             |                     | Andriienko, O.; Andriienko, Olexa
-Arramy, Dimitri                 | 0009-0003-8647-0862 | Arramy, D.
-Danilovic, Sanja                | 0000-0002-2344-3993 | Danilovic, S.
-de la Cruz Rodríguez, Jaime     | 0000-0002-4640-5658 | de la Cruz Rodriguez, J.
-Griñón-Marín, Ana Belén         | 0000-0002-0570-4029 | Grinon Marin, Ana Belen; Griñón-Marín, A. B.
-Hillberg, Tomas                 | 0009-0008-3202-488X | Hillberg, T.
-Histon, Tom George              |                     | Histon, T.
-Hong, Jie                       | 0000-0002-8002-7785 | Hong, J.
-Kiselman, Dan                   | 0000-0002-0816-5868 | Kiselman, D.
-Leenaarts, Jorrit               | 0000-0003-4936-4211 | Leenaarts, J.
-Löfdahl, Mats G.                | 0000-0002-2472-5677 | Löfdahl, M. G.
-Meissner, Aaron                 | 0009-0009-8294-7161 | Meissner, A.
-Pastor Yabar, Adur              | 0000-0003-2359-9039 | Pastor Yabar, A.
-Scharmer, Göran B.              | 0000-0002-2281-8140 | Scharmer, G. B.
-Sukhorukov, Andrii V.           |                     | Sukhorukov, A.
-Sütterlin, Peter                |                     | Sütterlin, P.
+# --- Current staff -------------------------------------------------------
+Aguiar-Kriginsky Silva, Matheus | 0000-0001-5311-7040 | Kriginsky, M.; Kriginsky, Matheus | 2025-
+Andriienko, Oleksii             |                     | Andriienko, O.; Andriienko, Olexa | 2021-
+Arramy, Dimitri                 | 0009-0003-8647-0862 | Arramy, D.                        | 2024-
+Danilovic, Sanja                | 0000-0002-2344-3993 | Danilovic, S.                     | 2018-
+de la Cruz Rodríguez, Jaime     | 0000-0002-4640-5658 | de la Cruz Rodriguez, J.          | 2008-
+Griñón-Marín, Ana Belén         | 0000-0002-0570-4029 | Grinon Marin, Ana Belen; Griñón-Marín, A. B. | 2025-
+Hillberg, Tomas                 | 0009-0008-3202-488X | Hillberg, T.                      | 2006-
+Histon, Tom George              |                     | Histon, T.                        |
+Hong, Jie                       | 0000-0002-8002-7785 | Hong, J.                          | 2025-
+Kiselman, Dan                   | 0000-0002-0816-5868 | Kiselman, D.                      | 1997-
+Leenaarts, Jorrit               | 0000-0003-4936-4211 | Leenaarts, J.                     | 2014-
+Löfdahl, Mats G.                | 0000-0002-2472-5677 | Löfdahl, M. G.                    | 1991-
+Meissner, Aaron                 | 0009-0009-8294-7161 | Meissner, A.                      | 2026-
+Pastor Yabar, Adur              | 0000-0003-2359-9039 | Pastor Yabar, A.                  | 2020-
+Scharmer, Göran B.              | 0000-0002-2281-8140 | Scharmer, G. B.                   | 1985-
+Sukhorukov, Andrii V.           |                     | Sukhorukov, A.                    | 2015-
+Sütterlin, Peter                |                     | Sütterlin, P.                     | 2008-
+
+# --- Former staff and students -------------------------------------------
+# ORCID iDs found in ADS records with ISP affiliation (2026-12-15).
+van Noort, Michiel              |                     | van Noort, M.                     | 2006-2011
+Sliepen, Guus                   |                     | Sliepen, G.                       | 2012-2024
+Robustini, Carolina             |                     | Robustini, C.                     | 2016-2022
+Libbrecht, Tine                 |                     | Libbrecht, T.                     | 2015-2021
+Hosinsky, Göran                 |                     | Hosinsky, G.                      | 2002-2002
+# Kusoffsky: no affiliations in ADS; years of his papers in the database.
+Kusoffsky, Ulf                  |                     | Kusoffsky, U.                     | 1985-1991
+Morosin, Roberta                | 0000-0002-1755-964X | Morosin, R.                       | 2019-2022
+Pietrow, Alexander              | 0000-0002-0484-7634 | Pietrow, A. G. M.; Pietrow, A.    | 2019-2023
+da Silva Santos, João           | 0000-0002-3009-295X | da Silva Santos, J. M.            | 2018-2022
+Díaz Baso, Carlos               | 0000-0001-9239-9482 | Díaz Baso, C. J.                  | 2019-2023
+Vissers, Gregal                 | 0000-0001-8576-391X | Vissers, G. J. M.                 | 2017-2022
+Esteban Pozuelo, Sara           | 0000-0002-6807-1273 | Esteban Pozuelo, S.               | 2017-2025
+Druett, Malcolm                 | 0000-0001-9845-266X | Druett, M. K.                     | 2018-2022
+Calvo, Fabio                    | 0000-0002-1343-3396 | Calvo, F.                         | 2020-2024
+Rouppe van der Voort, Luc       |                     | Rouppe van der Voort, L.          | 2002-2004
+Joshi, Jayant                   | 0000-0003-0585-7030 | Joshi, J.                         | 2016-2018
+Buehler, David                  |                     | Bühler, D.; Buehler, D.           | 2019-2019
+Bjørgen, Johan                  | 0000-0001-6770-6305 | Bjørgen, J. P.; Bjorgen, J. P.    | 2017-2023
+Pazira, Hiva                    |                     | Pazira, H.                        | 2016-2019
+Yadav, Rahul                    | 0000-0003-4065-0078 | Yadav, R.                         | 2019-2022
+Henriques, Vasco                |                     | Henriques, V. M. J.               | 2009-2013
+Gudiksen, Boris                 | 0000-0003-0547-4902 | Gudiksen, B. V.                   | 2001-2005
+Schnerr, Roald                  |                     | Schnerr, R. S.                    | 2009-2012
+Narayan, Gautam                 |                     | Narayan, G.                       | 2008-2011
+Langhans, Kai                   |                     | Langhans, K.                      | 2004-2011
+Dorch, Bertil                   | 0000-0003-2594-6778 | Dorch, S. B. F.; Dorch, B.        | 1999-2003
