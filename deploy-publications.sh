@@ -8,7 +8,23 @@ rm -rf out-html
 mkdir -p out-html
 
 # 2. Run your local IDL program using idl86
-idl86 -e ".r bib2html"
+#    IDL does not return an error status when a program stops (a "stop"
+#    statement or a run-time error), so its output is saved and searched.
+#    tee shows the output as usual and also writes it to the log file.
+idl_log="idl-bib2html.log"
+idl86 -e ".r bib2html" 2>&1 | tee "$idl_log"
+if grep -q -E "^% (Stop encountered|Execution halted|Attempt to|Compiled module.*error)|^% .*[Ee]rror" "$idl_log"; then
+    echo "Error: IDL stopped or reported an error while running bib2html (see $idl_log). Aborting before anything is pushed."
+    # bib2html only rebuilds an html part when its bib file is newer, so
+    # remove the part that was being written when IDL stopped; otherwise the
+    # next run would skip it and keep it half-written.
+    last_bib=$(grep "bib --> html:" "$idl_log" | tail -1 | awk '{print $NF}')
+    if [ -n "$last_bib" ]; then
+        rm -f "html_parts/${last_bib%.bib}.html-part"
+        echo "Removed html_parts/${last_bib%.bib}.html-part so that it is rebuilt next time."
+    fi
+    exit 1
+fi
 
 # 3. Safety check: Ensure the program actually generated the main file
 if [ ! -f "svst-publications.html" ]; then
