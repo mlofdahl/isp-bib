@@ -1,0 +1,27 @@
+# Current ISP staff, used by check_publications.py to find new publications
+# by group members.
+#
+# One person per line, three fields separated by "|":
+#   name as in ADS (Last, First) | ORCID iD (or empty) | other name forms seen in ADS
+#
+# When someone leaves the group, delete the line (or comment it out with #).
+# ORCID iDs were looked up from recent ADS records with Stockholm
+# affiliation (2026-12-14); empty means none was found.
+
+Aguiar-Kriginsky Silva, Matheus | 0000-0001-5311-7040 | Kriginsky, M.; Kriginsky, Matheus
+Andriienko, Oleksii             |                     | Andriienko, O.; Andriienko, Olexa
+Arramy, Dimitri                 | 0009-0003-8647-0862 | Arramy, D.
+Danilovic, Sanja                | 0000-0002-2344-3993 | Danilovic, S.
+de la Cruz Rodríguez, Jaime     | 0000-0002-4640-5658 | de la Cruz Rodriguez, J.
+Griñón-Marín, Ana Belén         | 0000-0002-0570-4029 | Grinon Marin, Ana Belen; Griñón-Marín, A. B.
+Hillberg, Tomas                 | 0009-0008-3202-488X | Hillberg, T.
+Histon, Tom George              |                     | Histon, T.
+Hong, Jie                       | 0000-0002-8002-7785 | Hong, J.
+Kiselman, Dan                   | 0000-0002-0816-5868 | Kiselman, D.
+Leenaarts, Jorrit               | 0000-0003-4936-4211 | Leenaarts, J.
+Löfdahl, Mats G.                | 0000-0002-2472-5677 | Löfdahl, M. G.
+Meissner, Aaron                 | 0009-0009-8294-7161 | Meissner, A.
+Pastor Yabar, Adur              | 0000-0003-2359-9039 | Pastor Yabar, A.
+Scharmer, Göran B.              | 0000-0002-2281-8140 | Scharmer, G. B.
+Sukhorukov, Andrii V.           |                     | Sukhorukov, A.
+Sütterlin, Peter                |                     | Sütterlin, P.

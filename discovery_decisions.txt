@@ -1,0 +1,93 @@
+# Decisions on publication candidates found by check_publications.py.
+#
+# One candidate per line, three fields separated by "|":
+#   identifier | decision | note
+# identifier: ADS bibcode, DOI, or arXiv:NNNN.NNNNN
+# decision:   "not relevant" -- never suggest this paper again (any version)
+#             "wait"         -- hide until ADS gives it a different bibcode,
+#                               e.g. when the journal version of a preprint
+#                               appears
+# Candidates that are added to a bib file disappear by themselves and need
+# no line here.
+2024A&A...683A.127K | not relevant | Kriginsky before joining ISP; other telescope
+2026A&A...710A.227C | not relevant | does not use SST data
+2025A&A...693A.272D | not relevant | synthetic data
+2025SoPh..300...62K | not relevant | does not use SST data
+2025A&A...698A..33Q | not relevant | does not use SST data
+2026A&A...715A..28N | not relevant | batch 1: mentions SST, no SST data used
+2026ApJ...997L..16K | not relevant | batch 1: mentions SST, no SST data used
+2026aask.bookE..22C | not relevant | batch 1: mentions SST, no SST data used
+2026A&A...708A.228M | not relevant | batch 1: mentions SST, no SST data used
+2026LRSP...23....1C | not relevant | batch 1: mentions SST, no SST data used
+2026ApJ..1008L..18O | not relevant | batch 1: mentions SST, no SST data used
+2026ApJ..1007L..10N | not relevant | batch 1: mentions SST, no SST data used
+2026FrASS..1326789C | not relevant | batch 1: mentions SST, no SST data used
+2026RAA....26g5004W | not relevant | batch 1: mentions SST, no SST data used
+2026arXiv260321517W | not relevant | batch 1: arXiv version of 2026RAA....26g5004W
+2026A&A...708A.170S | not relevant | batch 1: mentions SST, no SST data used
+2026ApJ...999...58T | not relevant | batch 1: mentions SST, no SST data used
+2026A&A...705A.205S | not relevant | batch 1: mentions SST, no SST data used
+2025A&A...704A.173J | not relevant | batch 1: mentions SST, no SST data used
+2025MNRAS.543.3152V | not relevant | batch 1: mentions SST, no SST data used
+2025A&A...698A..65L | not relevant | batch 1: mentions SST, no SST data used
+2025NatSR..15.9630J | not relevant | batch 1: mentions SST, no SST data used
+2024SoPh..299..123D | not relevant | batch 1: mentions SST, no SST data used
+2026A&ARv..34....5A | not relevant | batch 2: review, cites earlier SST observations only
+2026RvMPP..10....9H | not relevant | batch 2: review (arXiv caption names the SST)
+2026ApJ...999..201K | not relevant | batch 2: DKIST data degraded to SST resolution
+2025SoPh..300...75K | not relevant | batch 2: Sunrise III overview, mentions SST only
+2026A&A...705A..44K | not relevant | batch 3: mentions/cites SST, no SST data used
+2026ApJS..284...79L | not relevant | batch 3: mentions/cites SST, no SST data used
+2024A&A...688A..67S | not relevant | batch 3: mentions/cites SST, no SST data used
+2024ApJ...969L..34K | not relevant | batch 3: mentions/cites SST, no SST data used
+2024A&A...684A..13D | not relevant | batch 3: mentions/cites SST, no SST data used
+2026arXiv261132180V | not relevant | batch 3: mentions/cites SST, no SST data used
+2026A&A...706A..70M | not relevant | batch 3: mentions/cites SST, no SST data used
+2025SoPh..300..148D | not relevant | batch 3: mentions/cites SST, no SST data used
+2025ApJ...989..183Y | not relevant | batch 3: mentions/cites SST, no SST data used
+2024SoPh..299..144K | not relevant | batch 3: mentions/cites SST, no SST data used
+2027RAA....27a2001J | not relevant | batch 3: mentions/cites SST, no SST data used
+2026A&A...715A..90S | not relevant | batch 3: mentions/cites SST, no SST data used
+2026arXiv261038419L | not relevant | batch 3: mentions/cites SST, no SST data used
+2026A&A...710A.244P | not relevant | batch 3: mentions/cites SST, no SST data used
+2026AdSpR..7712754A | not relevant | batch 3: mentions/cites SST, no SST data used
+2017A&A...601L...2V | not relevant | review page 2026-12-15
+2017InfEE...724232D | not relevant | review page 2026-12-15
+2008ApJ...687.1107F | not relevant | review page 2026-12-15: This is another instrument called SST.
+2007ApJ...665..719T | not relevant | review page 2026-12-15: This is another instrument called SST.
+2026arXiv260614569F | not relevant | review page 2026-12-15
+2026A&A...709A..90C | not relevant | review page 2026-12-15
+2026A&A...708A...3O | not relevant | review page 2026-12-15
+2026A&A...706A.306U | not relevant | review page 2026-12-15
+2026A&A...706A..53C | not relevant | review page 2026-12-15
+2025ApJ...990L...6G | not relevant | review page 2026-12-15
+2025SoPh..300..137Q | not relevant | review page 2026-12-15
+2025JKAS...58..175Y | not relevant | review page 2026-12-15
+2025ExA....59...29P | not relevant | review page 2026-12-15
+2025A&A...695A.123K | not relevant | review page 2026-12-15
+2025arXiv250209450Y | not relevant | review page 2026-12-15
+2024A&A...692A..43C | not relevant | review page 2026-12-15
+2024A&A...692A.236N | not relevant | review page 2026-12-15
+2024arXiv241100467N | not relevant | review page 2026-12-15
+2024ApJ...973L...1L | not relevant | review page 2026-12-15
+2024ApJ...973....9Z | not relevant | review page 2026-12-15
+2024RSPTA.38230417L | not relevant | review page 2026-12-15
+2024ApJ...963L..21J | not relevant | review page 2026-12-15
+2026arXiv261118985K | not relevant | review page 2026-12-15
+2026arXiv261138229T | not relevant | review page 2026-12-15
+2026JIch...66..791D | not relevant | review page 2026-12-15
+2026arXiv261034687U | not relevant | review page 2026-12-15
+2026ApJ..1008L...7A | not relevant | review page 2026-12-15
+2026Ap&SS.371...37S | not relevant | review page 2026-12-15
+2026ApJ...997..170L | not relevant | review page 2026-12-15
+2026ASPC..542..565S | not relevant | review page 2026-12-15
+2026Natur.649..848T | not relevant | review page 2026-12-15
+2026ChA&A..50..130K | not relevant | review page 2026-12-15
+2026IJSTA..1921334H | not relevant | review page 2026-12-15
+2025NatAs...9..608L | not relevant | review page 2026-12-15
+2025SoPh..300...16M | not relevant | review page 2026-12-15
+2025SoPh..300...15J | not relevant | review page 2026-12-15
+2025Agron..15..384V | not relevant | review page 2026-12-15
+2024PBioP.20406080I | not relevant | review page 2026-12-15
+2024arXiv240812975P | not relevant | review page 2026-12-15
+2024SPIE13094E..5GU | not relevant | review page 2026-12-15
