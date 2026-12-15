@@ -900,9 +900,9 @@ def write_report(checked, state, today, discovery=None, seen=()):
 #
 # Four kinds of ADS searches find candidate publications from
 # DISCOVERY_FROM_YEAR onwards:
-#   1. Papers by current ISP staff (isp_staff.txt), found by ORCID iD or
-#      name, where that author's affiliation mentions Stockholm (so papers
-#      written before the person joined ISP are not included).
+#   1. Papers by current and former ISP staff (isp_staff.txt), found by
+#      ORCID iD or name, within the years the person was at ISP (see
+#      _staff_author_index for the details).
 #   2. Papers whose acknowledgements contain the SST acknowledgement text
 #      (ACK_PHRASES).
 #   3. Papers whose full text mentions the telescope or its instruments
@@ -927,7 +927,18 @@ def write_report(checked, state, today, discovery=None, seen=()):
 DISCOVERY_FROM_YEAR = 2024
 # The "likely" searches (ISP author, acknowledgement) are cheap and precise,
 # so they go back to the year the SST was installed.
-LIKELY_FROM_YEAR = 2002
+LIKELY_FROM_YEAR = 1985
+
+# Papers with data from the SVST (Swedish Vacuum Solar Telescope, the SST's
+# predecessor 1985-2000) are found by full-text search for these phrases.
+# Calibration 2026-12-15 (astronomy papers): 120 of 184 hits 1985-2001 and
+# about 65% of the hits 2002-2006 were in the database; 2007-2012 only about
+# 45%, so the search stops at SVST_TO_YEAR. "Swedish Solar Observatory" and
+# "Swedish solar telescope" are only used up to 2001: after that they
+# usually mean the SST.
+SVST_PHRASES = ['Swedish Vacuum Solar Telescope', 'SVST']
+SVST_EARLY_PHRASES = ['Swedish Solar Observatory', 'Swedish solar telescope']
+SVST_TO_YEAR = 2006
 STAFF_FILE = os.path.join(BIB_DIR, 'isp_staff.txt')
 DECISIONS_FILE = os.path.join(BIB_DIR, 'discovery_decisions.txt')
 
@@ -1008,7 +1019,12 @@ DISCOVERY_FIELDS = ('id,bibcode,title,author,aff,pub,year,pubdate,doctype,'
 
 
 def read_staff():
-    """Read isp_staff.txt; return a list of dicts with name, orcid, names."""
+    """Read isp_staff.txt; return a list of dicts.
+
+    Each dict has 'name', 'orcid', 'names' (all name forms) and 'years':
+    (first, last) with last = None for "2015-", or None if the field is
+    empty (see the explanation at the top of isp_staff.txt).
+    """
     staff = []
     with open(STAFF_FILE, encoding='utf-8') as fh:
         for line in fh:
@@ -1016,9 +1032,14 @@ def read_staff():
             if not line:
                 continue
             parts = [p.strip() for p in line.split('|')]
-            parts += [''] * (3 - len(parts))      # Pad missing fields
+            parts += [''] * (4 - len(parts))      # Pad missing fields
             names = [parts[0]] + [n.strip() for n in parts[2].split(';') if n.strip()]
-            staff.append({'name': parts[0], 'orcid': parts[1], 'names': names})
+            years = None
+            m = re.match(r'^(\d{4})\s*-\s*(\d{4})?$', parts[3])
+            if m:
+                years = (int(m.group(1)), int(m.group(2)) if m.group(2) else None)
+            staff.append({'name': parts[0], 'orcid': parts[1], 'names': names,
+                          'years': years})
     return staff
 
 
@@ -1027,9 +1048,9 @@ def read_decisions():
 
     Each line: identifier | decision | optional note
     where identifier is an ADS bibcode, a DOI or arXiv:NNNN.NNNNN, and
-    decision is "not relevant" (never show again) or "wait" (hide until
-    ADS gives the paper a different bibcode, e.g. when the journal version
-    appears). Returns a dict: lower-case identifier -> (decision, note).
+    decision is "not relevant" (never show again) or "wait" (keep it on
+    the review page, marked "wait", whatever its tier). Returns a dict:
+    lower-case identifier -> (decision, note).
     """
     decisions = {}
     if not os.path.exists(DECISIONS_FILE):
@@ -1102,22 +1123,43 @@ def _ascii_lower(s):
     return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
 
 
+# Affiliations that count as ISP (name matches need one of these).
+ISP_AFF_RE = re.compile(r'Institute for Solar Physics|Stockholm|Royal Swedish Academy',
+                        re.IGNORECASE)
+
+
 def _staff_author_index(doc, person):
     """Index of the staff member in doc's author list, or None.
 
-    A match needs either the person's ORCID iD at that position, or a
-    matching last name AND first initial. In both cases the affiliation at
-    that position must mention Stockholm, so that papers written before the
-    person came to ISP are not counted.
+    The rules (see also the top of isp_staff.txt):
+      * The publication year must be within the person's 'years' (the
+        period with ISP, plus a margin for former staff). Without 'years',
+        any year is accepted.
+      * The person's ORCID iD at some author position is a match, whatever
+        the affiliation (papers written at ISP but published after the
+        person moved on), except when 'years' is missing: then the
+        affiliation must be ISP/Stockholm.
+      * A matching last name AND first initial is a match only with an
+        ISP/Stockholm affiliation at that position, because many names are
+        common (e.g. "Yadav, R.").
     """
+    years = person.get('years')
+    try:
+        year = int(doc.get('year', 0))
+    except ValueError:
+        year = 0
+    if years and not (years[0] <= year and (years[1] is None or year <= years[1])):
+        return None
     authors = doc.get('author', [])
     affs = doc.get('aff', [])
+
+    def isp_aff(i):
+        return bool(ISP_AFF_RE.search(affs[i] if i < len(affs) else ''))
+
     for field in ('orcid_pub', 'orcid_user', 'orcid_other'):
         for i, o in enumerate(doc.get(field) or []):
-            if person['orcid'] and o == person['orcid']:
-                aff = affs[i] if i < len(affs) else ''
-                if 'stockholm' in aff.lower():
-                    return i
+            if person['orcid'] and o == person['orcid'] and (years or isp_aff(i)):
+                return i
     for form in person['names']:
         last, _, first = form.partition(',')
         last, first = _ascii_lower(last.strip()), _ascii_lower(first.strip())
@@ -1127,8 +1169,7 @@ def _staff_author_index(doc, person):
                 continue
             if first and a_first.strip() and _ascii_lower(a_first.strip())[0] != first[0]:
                 continue
-            aff = affs[i] if i < len(affs) else ''
-            if 'stockholm' in aff.lower():
+            if isp_aff(i):
                 return i
     return None
 
@@ -1557,8 +1598,8 @@ def candidate_tier(s):
     """
     if s.get('ack') or s.get('staff'):
         return 1                    # likely
-    if s.get('data') or s.get('datacite') or s.get('caption'):
-        return 2                    # possible
+    if s.get('data') or s.get('datacite') or s.get('caption') or s.get('svst'):
+        return 2                    # possible (SVST: about 65%, see SVST_PHRASES)
     if s.get('fulltext'):
         return 3                    # unlikely (or not checked: no source)
     return None
@@ -1587,7 +1628,13 @@ def discover(web, today):
         terms = [f'author:"{n}"' for n in person['names']]
         if person['orcid']:
             terms.append(f'orcid:{person["orcid"]}')
-        docs, _ = ads_search_all(web, '(' + ' OR '.join(terms) + ')' + likely_years)
+        # Search only the years in which the person counts (see isp_staff.txt).
+        first, last = person['years'] or (LIKELY_FROM_YEAR, None)
+        first = max(first, LIKELY_FROM_YEAR)
+        if last is not None and last < first:
+            continue                               # Only before 2002
+        docs, _ = ads_search_all(web, '(' + ' OR '.join(terms) + ')'
+                                 + f' year:[{first} TO {last or 2100}]')
         for doc in docs:
             if _staff_author_index(doc, person) is not None:
                 add(doc, 'staff', person['name'])
@@ -1611,6 +1658,14 @@ def discover(web, today):
         for doc in docs:
             add(doc, 'fulltext', phrase, excerpt(highlights.get(str(doc.get('id')), {})))
 
+    # 3b. SVST data (older papers; see SVST_PHRASES).
+    for phrase, last in ([(p, SVST_TO_YEAR) for p in SVST_PHRASES]
+                         + [(p, 2001) for p in SVST_EARLY_PHRASES]):
+        docs, highlights = ads_search_all(
+            web, f'full:"{phrase}" collection:astronomy year:[{LIKELY_FROM_YEAR} TO {last}]', hl)
+        for doc in docs:
+            add(doc, 'svst', phrase, excerpt(highlights.get(str(doc.get('id')), {})))
+
     # 4. Citations.
     for papers, kind in ((CORE_PAPERS, 'core'), (SECONDARY_PAPERS, 'secondary')):
         for bibcode, label in papers.items():
@@ -1629,10 +1684,12 @@ def discover(web, today):
         decided = [decisions[i] for i in ids if i in decisions]
         if any(d[0].startswith('not') for d in decided):
             continue                               # Marked not relevant
-        if bibcode.lower() in decisions and decisions[bibcode.lower()][0] == 'wait':
-            continue                               # Wait, bibcode unchanged
         s = c['signals']
-        if not (s.get('ack') or s.get('staff') or s.get('fulltext')):
+        waiting = [d for d in decided if d[0] == 'wait']
+        if waiting:
+            # Marked "wait": stays listed (whatever its tier) until decided.
+            s['wait'] = [waiting[0][1] or 'marked wait']
+        if not (s.get('ack') or s.get('staff') or s.get('fulltext') or s.get('svst')):
             continue                               # Citations only
         kept.append((bibcode, c, decided))
 
@@ -1642,8 +1699,8 @@ def discover(web, today):
     budget = [MAX_SOURCE_DOWNLOADS]
     for bibcode, c, decided in kept:
         s = c['signals']
-        if s.get('ack') or s.get('staff'):
-            continue
+        if s.get('ack') or s.get('staff') or not s.get('fulltext'):
+            continue                   # Likely already, or an old SVST paper
         axid = arxiv_id_of_doc(c['doc'])
         files = arxiv_source(web, axid, budget) if axid else {}
         if files is None:
@@ -1672,13 +1729,16 @@ def discover(web, today):
         tier = candidate_tier(s)
         if tier is None:
             continue
+        if s.get('wait'):
+            tier = min(tier, 2)        # Always shown on the review page
         score = (WEIGHT_STAFF * bool(s.get('staff'))
                  + WEIGHT_ACK * bool(s.get('ack'))
                  + WEIGHT_FULLTEXT * bool(s.get('fulltext'))
                  + WEIGHT_CORE * len(s.get('core', []))
                  + WEIGHT_SECONDARY * len(s.get('secondary', []))
                  + WEIGHT_DATA * bool(s.get('data') or s.get('datacite'))
-                 + WEIGHT_CAPTION * bool(s.get('caption')))
+                 + WEIGHT_CAPTION * bool(s.get('caption'))
+                 + WEIGHT_DATA * bool(s.get('svst')))
         refereed = 'REFEREED' in doc.get('property', [])
         year = doc.get('year', '')
         kind = '-ref' if refereed and doc.get('doctype') == 'article' else '-sci'
@@ -1732,7 +1792,8 @@ def discovery_lines(cands, seen):
                  'core': 'cites', 'secondary': 'cites (weak)',
                  'data': 'in data section', 'datacite': 'cites in data section',
                  'caption': 'in figure caption', 'abstract': 'in abstract',
-                 'nosource': 'not checked'}
+                 'nosource': 'not checked', 'svst': 'SVST (full text)',
+                 'wait': 'marked wait'}
         return '; '.join(f"{names[k]}: {', '.join(v)}" for k, v in c['signals'].items())
 
     def link_text(c):
@@ -1824,6 +1885,7 @@ REVIEW_TEMPLATE = r'''<!DOCTYPE html>
 <div class="meta">Generated __DATE__ by check_publications.py. __COUNTS__</div>
 <div class="bar">
   <button onclick="copyDecisions()">Copy decisions</button>
+  <button onclick="rejectUndecided()">Reject all undecided papers shown</button>
   <label><input type="checkbox" id="showdecided" checked onchange="filter()"> show papers already marked</label>
   <label><input type="checkbox" id="showtier3" onchange="filter()"> show "unlikely" papers</label>
   <span id="status" class="meta"></span>
@@ -1849,6 +1911,7 @@ function render() {
     div.className = 'paper' + (d.choice ? ' ' + d.choice : '');
     div.dataset.tier = c.tier;
     div.dataset.bib = c.bibcode;
+    div.dataset.wait = c.wait ? '1' : '0';
     const authors = c.authors.slice(0, 3).join('; ') + (c.authors.length > 3 ? ' et al.' : '');
     const links = Object.entries(c.links).map(([n, u]) =>
       '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join('');
@@ -1889,9 +1952,26 @@ function filter() {
   document.querySelectorAll('.paper').forEach(div => {
     const d = dec[div.dataset.bib] || {};
     // Boolean(): toggle() with an undefined second argument would flip the class.
-    const hide = Boolean((div.dataset.tier === '3' && !show3) || (d.choice && !showDecided));
+    // Papers with a comment or marked "wait" are always shown.
+    const keep = Boolean(d.comment) || d.choice === 'wait' || div.dataset.wait === '1';
+    const hide = !keep && Boolean((div.dataset.tier === '3' && !show3) ||
+                                  (d.choice && !showDecided));
     div.classList.toggle('hidden', hide);
   });
+}
+
+function rejectUndecided() {
+  // Mark every paper that is shown and has no choice yet as "reject".
+  const divs = [...document.querySelectorAll('.paper')].filter(div =>
+    !div.classList.contains('hidden') && !(dec[div.dataset.bib] || {}).choice);
+  if (!divs.length || !confirm('Mark ' + divs.length + ' undecided papers as "reject"?')) return;
+  divs.forEach(div => {
+    dec[div.dataset.bib] = Object.assign(dec[div.dataset.bib] || {}, {choice: 'reject'});
+    const r = div.querySelector('input[value=reject]');
+    r.checked = true;
+    div.className = 'paper reject';
+  });
+  save(); filter(); status();
 }
 
 function lines() {
@@ -1933,7 +2013,8 @@ def write_review_html(cands, today, path=REVIEW_HTML):
              'fulltext': 'mentions', 'core': 'cites', 'secondary': 'cites (weak)',
              'data': 'in data section', 'datacite': 'cites in data section',
              'caption': 'in figure caption', 'abstract': 'in abstract',
-             'nosource': 'not checked'}
+             'nosource': 'not checked', 'svst': 'SVST (full text)',
+             'wait': 'marked wait'}
     data = []
     for c in cands:
         data.append({
@@ -1947,6 +2028,7 @@ def write_review_html(cands, today, path=REVIEW_HTML):
                                     for k, v in c['signals'].items()),
             'snippets': c['snippets'], 'suggested_file': c['suggested_file'],
             'same_title': c['same_title'], 'links': c.get('links', {}),
+            'wait': bool(c['signals'].get('wait')),
         })
     count = {t: sum(c['tier'] == t for c in cands) for t in TIER_NAMES}
     counts = (f'{len(cands)} candidates not in the database: '
