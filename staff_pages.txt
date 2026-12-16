@@ -1,0 +1,8 @@
+# ORCID iDs of the people who get a personal publication page.
+#
+# staff_publications.py collects the publications for each iD below into
+# staff/<orcid>/*.bib, and staff2html.pro makes the page <orcid>.html.
+# One iD per line; text after the iD (e.g. the name) and lines starting
+# with '#' are ignored. Add a person only with their consent.
+
+0000-0002-2472-5677   Mats Löfdahl
