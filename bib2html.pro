@@ -491,14 +491,8 @@ function make_links, bibhash
       red_append, urls, url
       url = base_arxiv + '/pdf/' + bibhash['eprint'] + '.pdf'
       red_append, urls, url
-      
-      ;; Ensure 'year' exists before checking string length or numeric value
-      if bibhash.haskey('year') then begin
-        if strlen(bibhash['year']) gt 4 || long(bibhash['year']) ge 2024 then begin
-          url = base_arxiv + '/html/' + bibhash['eprint']
-          red_append, urls, url
-        endif
-      endif
+      url = base_arxiv + '/html/' + bibhash['eprint']
+      red_append, urls, url
     endif
   endif
 
